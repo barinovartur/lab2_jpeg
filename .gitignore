@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+
+*.docx
+~$*
+
+data/encoded/*
+!data/encoded/.gitkeep
+
+data/decoded/*
+!data/decoded/.gitkeep
+!data/decoded/*_q50.png
