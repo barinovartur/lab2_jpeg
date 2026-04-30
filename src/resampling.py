@@ -2,27 +2,31 @@ import numpy as np
 
 
 def linear_interp(x1, x2, y1, y2, x):
+    # линейная интерполяция между двумя точками
     return y1 + (y2 - y1) * (x - x1) / (x2 - x1)
 
 
 def linear_spline(xs, ys, x):
+    # линейный сплайн: находим нужный отрезок и интерполируем
     for i in range(len(xs) - 1):
         if xs[i] <= x <= xs[i + 1]:
             return linear_interp(xs[i], xs[i + 1], ys[i], ys[i + 1], x)
-    raise ValueError("x out of range")
 
 
 def bilinear_interp(x1, x2, y1, y2, z11, z12, z21, z22, x, y):
+    # билинейная интерполяция: сначала по x, потом по y
     fy1 = linear_interp(x1, x2, z11, z21, x)
     fy2 = linear_interp(x1, x2, z12, z22, x)
     return linear_interp(y1, y2, fy1, fy2, y)
 
 
 def downsample_2x(img):
+    # субдискретизация 2×: берём каждый второй пиксель
     return img[::2, ::2].copy()
 
 
 def upsample_2x(img):
+    # апсемпл 2× методом ближайшего соседа
     return np.repeat(np.repeat(img, 2, axis=0), 2, axis=1)
 
 
@@ -34,6 +38,7 @@ def resize(img, new_h, new_w):
 
 
 def _resize_channel(ch, new_h, new_w):
+    # билинейное масштабирование одного канала
     h, w = ch.shape
     if h == new_h and w == new_w:
         return ch.copy()

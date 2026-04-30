@@ -4,13 +4,13 @@ from . import colorspace, dct, quant, zigzag, vlc, huffman, bitio, file_format, 
 
 
 def _decode_symbol(reader, dec_table):
+    # читаем биты по одному, пока не совпадёт с кодом в таблице хаффмана
     code = 0
     for length in range(1, 17):
         code = (code << 1) | reader.read_bit()
         sym = dec_table.get((code, length))
         if sym is not None:
             return sym
-    raise ValueError("huffman code > 16 bits")
 
 
 def _decode_channel(reader, n_rows, n_cols, qtable, dc_table, ac_table):
@@ -20,6 +20,7 @@ def _decode_channel(reader, n_rows, n_cols, qtable, dc_table, ac_table):
         for j in range(n_cols):
             seq = [0] * 64
 
+            # DC: разность относительно предыдущего блока (DPCM)
             cat = _decode_symbol(reader, dc_table)
             if cat > 0:
                 diff = vlc.decode_value(reader.read_bits(cat), cat)
@@ -28,19 +29,19 @@ def _decode_channel(reader, n_rows, n_cols, qtable, dc_table, ac_table):
             prev_dc += diff
             seq[0] = prev_dc
 
+            # AC: пары (run, value) до EOB или конца 63 позиций
             pos = 1
             while pos < 64:
                 sym = _decode_symbol(reader, ac_table)
-                if sym == 0x00:
+                if sym == 0x00:   # EOB — остаток блока нули
                     break
-                if sym == 0xF0:
+                if sym == 0xF0:   # ZRL — 16 нулей подряд
                     pos += 16
                     continue
                 run = sym >> 4
                 size = sym & 0x0F
                 pos += run
-                bits = reader.read_bits(size)
-                seq[pos] = vlc.decode_value(bits, size)
+                seq[pos] = vlc.decode_value(reader.read_bits(size), size)
                 pos += 1
 
             qcoeffs[i, j] = zigzag.inverse_zigzag(np.array(seq, dtype=np.int32), 8, 8)

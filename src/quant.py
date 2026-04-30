@@ -1,6 +1,6 @@
 import numpy as np
 
-
+# Стандартные таблицы квантования JPEG (ITU-T T.81, Annex K) для quality=50
 Q_LUMA_50 = np.array([
     [16, 11, 10, 16,  24,  40,  51,  61],
     [12, 12, 14, 19,  26,  58,  60,  55],
@@ -25,6 +25,7 @@ Q_CHROMA_50 = np.array([
 
 
 def scale_table(qtable, quality):
+    # Масштабируем таблицу под заданное качество по формуле из стандарта
     q = int(quality)
     if q < 50:
         s = 5000.0 / q
@@ -35,10 +36,12 @@ def scale_table(qtable, quality):
 
 
 def quantize(block, qtable):
+    # Квантование одного блока: делим на таблицу и округляем
     return np.round(block / qtable).astype(np.int32)
 
 
 def dequantize(qblock, qtable):
+    # Обратное квантование одного блока: умножаем на таблицу
     return qblock.astype(np.float64) * qtable
 
 

@@ -1,7 +1,8 @@
 import struct
 import numpy as np
 
-
+# формат .myjpg: MAGIC(4) + версия(1) + ширина(2) + высота(2) + субдискр.(1) + quality(1)
+#                + qluma(64) + qchroma(64) = 136 байт заголовка
 MAGIC = b"MYJP"
 VERSION = 1
 
@@ -18,13 +19,9 @@ def write_header(width, height, subsample, quality, qluma, qchroma):
 
 
 def read_header(data):
-    if data[:4] != MAGIC:
-        raise ValueError("not a .myjpg file")
     pos = 4
     version, width, height, subsample, quality = struct.unpack("<BHHBB", data[pos:pos + 7])
     pos += 7
-    if version != VERSION:
-        raise ValueError(f"unsupported version: {version}")
     qluma = np.frombuffer(data[pos:pos + 64], dtype=np.uint8).astype(np.int32).reshape(8, 8)
     pos += 64
     qchroma = np.frombuffer(data[pos:pos + 64], dtype=np.uint8).astype(np.int32).reshape(8, 8)

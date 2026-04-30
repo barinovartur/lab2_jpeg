@@ -1,8 +1,10 @@
-ZRL = (15, 0)
-EOB = (0, 0)
+# Специальные символы для AC-кодирования
+ZRL = (15, 0)   # 16 нулей подряд (run=15, val=0)
+EOB = (0, 0)    # конец блока — остальные коэффициенты нули
 
 
 def dc_differential_encode(values):
+    # DPCM: кодируем не сами DC-значения, а разности между соседними блоками
     out = []
     prev = 0
     for v in values:
@@ -21,6 +23,7 @@ def dc_differential_decode(diffs):
 
 
 def rle_encode_ac(ac63):
+    # Кодируем 63 AC-коэффициента как пары (количество нулей, значение)
     out = []
     zeros = 0
     for v in ac63:

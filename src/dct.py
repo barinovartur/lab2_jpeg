@@ -1,11 +1,12 @@
 import math
 import numpy as np
 
-
+# Кэш матриц DCT, чтобы не пересчитывать для каждого блока
 _matrix_cache = {}
 
 
 def split_into_blocks(channel, bs=8):
+    # Разбиваем канал на блоки bs×bs; крайние блоки дополняем копией последней строки/столбца
     h, w = channel.shape
     n_rows = (h + bs - 1) // bs
     n_cols = (w + bs - 1) // bs
@@ -25,6 +26,7 @@ def split_into_blocks(channel, bs=8):
 
 
 def merge_blocks(blocks, h, w):
+    # Собираем блоки обратно в изображение и обрезаем до исходного размера
     n_rows, n_cols, bs, _ = blocks.shape
     full = np.zeros((n_rows * bs, n_cols * bs), dtype=np.float64)
     for i in range(n_rows):
@@ -34,10 +36,12 @@ def merge_blocks(blocks, h, w):
 
 
 def alpha(k, n):
+    # Нормировочный коэффициент DCT: 1/sqrt(N) для нулевой частоты, sqrt(2/N) для остальных
     return math.sqrt(1.0 / n) if k == 0 else math.sqrt(2.0 / n)
 
 
 def dct2_naive(block):
+    # Наивная O(N^2 * M^2) реализация 2D DCT — для понимания формулы
     b = np.asarray(block, dtype=np.float64)
     n, m = b.shape
     out = np.zeros((n, m))
@@ -53,6 +57,7 @@ def dct2_naive(block):
 
 
 def idct2_naive(coeffs):
+    # Наивная обратная 2D DCT
     c = np.asarray(coeffs, dtype=np.float64)
     n, m = c.shape
     out = np.zeros((n, m))
@@ -69,6 +74,7 @@ def idct2_naive(coeffs):
 
 
 def dct_matrix(n):
+    # Строим матрицу D размера n×n: DCT блока = D.T @ block @ D
     if n in _matrix_cache:
         return _matrix_cache[n]
     c = np.zeros((n, n))
